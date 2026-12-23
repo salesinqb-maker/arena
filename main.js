@@ -6,7 +6,7 @@ import {
   ARENA_R, PLAYER_R, SEEKER_R, SPITTER_R, SHOT_R, LIVES, INVULN,
   DASH_TIME, DASH_COOLDOWN, DASH_MULT, COMBO_WINDOW,
   waveSpec, comboMult, circleHit, ringPoint, clampToArena, scoreFor,
-} from './rules.js?v=1';
+} from './rules.js?v=2';
 
 // ---------------------------------------------------------------- tuning
 const PLAYER_ACCEL = 95;
