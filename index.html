@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>ARENA — hold the ring</title>
+<style>
+  :root { --cyan:#63e6ff; --hot:#ff6a52; --gold:#e7b34a; --ink:#e8e6e1; --mut:#8b93a3; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; background:#05060a; color:var(--ink);
+               font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+               -webkit-user-select:none; user-select:none; }
+  canvas { display:block; touch-action:none; }
+  #hud { position:fixed; inset:0; pointer-events:none; padding:14px 18px; display:flex;
+         justify-content:space-between; align-items:flex-start; font-size:12px;
+         letter-spacing:.6px; text-transform:uppercase; text-shadow:0 1px 8px #000c; }
+  #hud .col { display:flex; gap:20px; }
+  #hud .k { display:block; color:var(--mut); font-size:10px; }
+  #hud b { font-size:17px; font-weight:700; }
+  #hScore { color:var(--gold); }
+  #hWave { color:var(--cyan); }
+  #hCombo { color:var(--hot); }
+  #lives { display:flex; gap:5px; align-items:center; }
+  #lives i { width:10px; height:10px; border-radius:50%; background:var(--hot);
+             box-shadow:0 0 8px var(--hot); display:block; }
+  #lives i.dead { background:#2a2f3a; box-shadow:none; }
+  #dash { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; width:132px; height:4px;
+          background:#1a2030; border-radius:2px; overflow:hidden; }
+  #dash i { display:block; height:100%; width:100%; background:var(--cyan); border-radius:2px;
+            transition:width .06s linear; }
+  #hint { position:fixed; left:0; right:0; bottom:30px; text-align:center; color:var(--mut);
+          font-size:11.5px; pointer-events:none; text-shadow:0 1px 6px #000; }
+  #overlay { position:fixed; inset:0; display:none; place-items:center; text-align:center;
+             background:radial-gradient(circle at 50% 45%, #0a1020d9, #04050af5); }
+  #overlay.on { display:grid; }
+  #overlay h1 { font-size:32px; letter-spacing:3px; margin-bottom:10px; }
+  #overlay h1 em { color:var(--cyan); font-style:normal; }
+  #overlay p { color:var(--mut); font-size:14px; line-height:1.6; margin-bottom:20px; }
+  #overlay p b { color:var(--gold); }
+  #overlay button { background:none; border:1px solid var(--cyan); color:var(--cyan);
+                    padding:11px 26px; border-radius:999px; font:inherit; font-size:13px;
+                    letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+  #overlay button:hover { background:#63e6ff18; }
+  #mute { position:fixed; right:12px; bottom:10px; background:none; border:1px solid #232a38;
+          color:var(--mut); border-radius:8px; font:inherit; font-size:11px; padding:5px 9px;
+          cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="col">
+    <span><span class="k">Score</span><b id="hScore">0</b></span>
+    <span><span class="k">Wave</span><b id="hWave">1</b></span>
+    <span><span class="k">Combo</span><b id="hCombo">×1.0</b></span>
+  </div>
+  <div class="col">
+    <span><span class="k">Best</span><b id="hBest">0</b></span>
+    <span><span class="k">Hull</span><span id="lives"></span></span>
+  </div>
+</div>
+<div id="dash"><i id="dashBar"></i></div>
+<div id="hint">WASD / arrows move · auto-aim · SPACE dash · v1</div>
+<button id="mute" title="sound">♪ on</button>
+<div id="overlay"><div>
+  <h1 id="ovTitle">ARENA</h1>
+  <p id="ovText"></p>
+  <button id="ovBtn">Start</button>
+</div></div>
+<script type="module" src="./main.js?v=1"></script>
+</body>
+</html>
