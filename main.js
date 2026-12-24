@@ -6,7 +6,7 @@ import {
   ARENA_R, PLAYER_R, SEEKER_R, SPITTER_R, SHOT_R, LIVES, INVULN,
   DASH_TIME, DASH_COOLDOWN, DASH_MULT, COMBO_WINDOW,
   waveSpec, comboMult, circleHit, ringPoint, clampToArena, scoreFor,
-} from './rules.js?v=2';
+} from './rules.js?v=3';
 
 // ---------------------------------------------------------------- tuning
 const PLAYER_ACCEL = 95;
@@ -35,6 +35,23 @@ const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 220);
 const CAM_BASE = new THREE.Vector3(0, 27, 17.5);
 camera.position.copy(CAM_BASE);
 camera.lookAt(0, 0, 0);
+
+// Portrait phones have a narrow horizontal FOV: recompute the rig distance so the whole ring
+// stays in frame on any aspect. CAM_BASE is the landscape framing and the floor for the rest.
+const CAM_UNIT = new THREE.Vector3(0, 0.8393, 0.5439); // normalised (0, 27, 17.5)
+const CAM_DIST_LANDSCAPE = 34.0;
+function frameCamera() {
+  const fv = camera.fov * Math.PI / 180;
+  const halfNeed = ARENA_R + 2.2;
+  const needH = halfNeed / (Math.tan(fv / 2) * camera.aspect);   // fit across
+  const needV = halfNeed / Math.tan(fv / 2) * 0.70;              // fit down (foreshortened)
+  const dist = Math.max(CAM_DIST_LANDSCAPE, needH, needV);
+  CAM_BASE.copy(CAM_UNIT).multiplyScalar(dist);
+  // moving the camera without re-aiming would push the ring off centre, so look again
+  camera.position.copy(CAM_BASE);
+  camera.lookAt(0, 0, 0);
+}
+frameCamera();
 
 scene.add(new THREE.AmbientLight(0xffffff, 1.6));
 const key = new THREE.DirectionalLight(0x9fd0ff, 0.6);
@@ -613,6 +630,7 @@ function resize() {
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  frameCamera();          // portrait crops the ring otherwise
 }
 addEventListener('resize', resize);
 resize();
@@ -639,4 +657,17 @@ window.__ARENA = {
   place: (x, z) => { P.x = x; P.z = z; P.vx = 0; P.vz = 0; },
   spawn: (kind, x, z) => spawnEnemy(kind, x, z, waveSpec(wave)),
   killAll: () => { for (let i = enemies.length - 1; i >= 0; i--) killEnemy(enemies[i], i); },
+  ringInView: () => {
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    let maxX = 0, maxY = 0;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < 32; i++) {
+      const t = (i / 32) * Math.PI * 2;
+      v.set(Math.cos(t) * ARENA_R, 0, Math.sin(t) * ARENA_R).project(camera);
+      maxX = Math.max(maxX, Math.abs(v.x));
+      maxY = Math.max(maxY, Math.abs(v.y));
+    }
+    return { maxX: +maxX.toFixed(3), maxY: +maxY.toFixed(3), fitsX: maxX <= 1, fitsY: maxY <= 1 };
+  },
 };
